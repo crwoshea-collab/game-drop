@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game Drop</title>
+<meta name="description" content="Game Drop: post HTML5 games, links or games you make, then play them right in the browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sun:light-dark(#ffd23f,#2b230a);--sunink:light-dark(#1c1830,#ffe27a);
+--bg:light-dark(#fffdf6,#14120d);--card:light-dark(#ffffff,#211d14);--line:light-dark(#1c1830,#4a4130);
+--ink:light-dark(#1c1830,#f6efdc);--mute:light-dark(#5b566e,#b7ad94);
+--hot:light-dark(#ff4f5e,#ff6b78);--blue:light-dark(#2f6bff,#6d97ff);--screen:#0f0d1a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bungee,Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}
+a{color:var(--blue)}
+button,.btn{font:600 15px/1 Rubik,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none;box-shadow:0 3px 0 var(--line)}
+button:active,.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button.go,.btn.go{background:var(--hot);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,textarea,select{font:16px Rubik,sans-serif;width:100%;padding:11px 13px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+label{font-weight:600;display:block;margin:14px 0 6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+
+header{background:var(--sun);color:var(--sunink);border-bottom:3px solid var(--line)}
+@media(min-width:601px){header{position:sticky;top:0;z-index:10}.shelfhead{scroll-margin-top:96px}}
+.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.logo{font-family:Bungee,sans-serif;font-size:28px;display:flex;align-items:center;gap:10px}
+.logo svg{width:40px;height:40px}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+.find{flex:1 1 280px;max-width:460px;margin-left:auto;position:relative;display:flex;align-items:center}
+.find svg{position:absolute;left:14px;width:20px;height:20px;pointer-events:none;color:var(--mute)}
+.find input{padding-left:44px;padding-right:44px;border-radius:999px;min-height:46px;background:var(--card)}
+.find input::-webkit-search-cancel-button{display:none}
+.find kbd{position:absolute;right:14px;font:600 13px Rubik,sans-serif;border:2px solid var(--line);border-radius:6px;padding:1px 7px;color:var(--mute);pointer-events:none}
+.find button{position:absolute;right:4px;min-height:38px;width:38px;padding:0;justify-content:center;border-radius:999px;box-shadow:none;border:0;background:transparent;font-size:22px;color:var(--ink)}
+#shareBtn{background:var(--sunink);color:var(--sun);border-color:var(--sunink)}
+dialog{border:3px solid var(--line);border-radius:18px;padding:24px;max-width:min(520px,calc(100vw - 32px));width:100%;background:var(--card);color:var(--ink);box-shadow:0 8px 0 var(--line)}
+dialog::backdrop{background:rgba(15,13,26,.6)}
+dialog h3{font-size:26px;margin-bottom:8px}
+dialog p{margin:0 0 14px}
+.linkrow{display:flex;gap:8px;flex-wrap:wrap}
+.linkrow input{flex:1 1 220px;font-size:15px}
+.copied{font-weight:700;min-height:1.5em;margin-top:10px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 18px}
+.chips button{min-height:40px;border-radius:999px;font-size:14px;box-shadow:0 2px 0 var(--line)}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.count{color:var(--mute);font-size:15px;align-self:center}
+nav a{font-weight:700;color:var(--sunink);text-decoration:none;padding:10px 16px;border-radius:999px;border:2px solid transparent;min-height:44px;display:flex;align-items:center}
+nav a[aria-current=page]{background:var(--sunink);color:var(--sun)}
+nav a:hover{border-color:var(--sunink)}
+
+.view{display:none}.view.on{display:block}
+.hero{background:var(--sun);padding:28px 0 40px}
+.cab{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.screen{background:#26213d;border:3px solid var(--line);border-radius:22px;padding:14px;box-shadow:0 8px 0 var(--line)}
+.stage{position:relative;aspect-ratio:16/10;background:var(--screen);border-radius:12px;overflow:hidden}
+.stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+.stage:fullscreen{border-radius:0}
+.msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#f6efdc;padding:24px}
+.msg h2{font-size:clamp(22px,4vw,38px);color:#ffd23f;margin-bottom:10px}
+.msg p{max-width:46ch;margin:0 auto 16px;color:#cfc6e8}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;color:#f6efdc}
+.controls .now{margin-right:auto;font-weight:700}
+.controls .now small{display:block;font-weight:400;color:#cfc6e8}
+.controls button{background:#3a3360;color:#fff;border-color:#0f0d1a;box-shadow:0 3px 0 #0f0d1a}
+.side{color:var(--sunink)}
+.side h1{font-size:clamp(32px,4.4vw,48px)}
+.side p{margin:12px 0 18px}
+.side .acts{display:grid;gap:10px}
+.side .acts a{justify-content:center}
+
+.shelfhead{display:flex;gap:16px;align-items:end;flex-wrap:wrap;margin:36px 0 18px}
+.shelfhead h2{font-size:30px;margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:18px;padding-bottom:48px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:stretch;gap:0;text-align:left;padding:0;min-height:0;cursor:pointer;color:var(--ink);font-weight:400}
+.card:hover{transform:translateY(-2px)}
+.cover{aspect-ratio:16/9;display:grid;place-items:center;font:44px Bungee,sans-serif;color:#fff;border-bottom:2px solid var(--line);position:relative;background-image:radial-gradient(rgba(255,255,255,.18) 2px,transparent 2.5px);background-size:16px 16px}
+.cover .tag{position:absolute;top:8px;left:8px;font:700 12px Rubik,sans-serif;background:rgba(0,0,0,.55);padding:4px 8px;border-radius:999px}
+.card .info{padding:12px 14px 14px;display:block;width:100%}
+.card b{display:block;font-size:17px}
+.card .by{color:var(--mute);font-size:14px}
+.card .d{font-size:14px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{grid-column:1/-1;padding:28px;border:2px dashed var(--line);border-radius:16px;text-align:center;color:var(--mute)}
+.note{font-size:14px;color:var(--mute)}
+.banner{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:16px;font-size:15px}
+.banner:empty{display:none}
+
+.page{padding-block:36px 60px}
+[hidden]{display:none!important}
+.page>h1{font-size:clamp(32px,5vw,48px)}
+.lede{max-width:60ch;color:var(--mute);margin:10px 0 24px}
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.way{border:2px solid var(--line);border-radius:16px;padding:16px;background:var(--card);cursor:pointer;box-shadow:0 4px 0 var(--line);display:block;text-align:left;min-height:0;font-weight:400;flex-direction:column;align-items:start}
+.way b{font:20px Bungee,sans-serif;display:block;margin-bottom:6px}
+.way span{font-size:14px;color:var(--mute)}
+.way[aria-pressed=true]{background:var(--sun);color:var(--sunink)}
+.way[aria-pressed=true] span{color:var(--sunink)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 20px;max-width:900px}
+.form .full{grid-column:1/-1}
+.drop{border:3px dashed var(--line);border-radius:16px;padding:28px;text-align:center;background:var(--card)}
+.drop.over{background:var(--sun);color:var(--sunink)}
+.drop p{margin:0 0 12px}
+.drop .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.picked{margin-top:10px;font-weight:600}
+.status{margin-top:14px;font-weight:600}
+.status.err{color:var(--hot)}
+.bar2{height:10px;border:2px solid var(--line);border-radius:999px;overflow:hidden;margin-top:8px;display:none}
+.bar2 i{display:block;height:100%;width:0;background:var(--hot)}
+textarea.code{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;min-height:260px;tab-size:2;white-space:pre;overflow:auto;font-variant-ligatures:none}
+
+.maker{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.maker textarea.code{min-height:520px}
+.tpls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tpls button{font-size:14px}
+.prev{position:sticky;top:12px}
+.prev .stage{aspect-ratio:4/3}
+.hint{font-size:14px;color:var(--mute);margin-top:8px}
+
+footer{border-top:3px solid var(--line);background:var(--sun);color:var(--sunink);padding:18px 0;font-size:14px}
+@media(max-width:900px){.cab,.maker{grid-template-columns:minmax(0,1fr)}.prev{position:static}.ways{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.logo{font-size:22px}.find{order:3;flex-basis:100%;max-width:none}.maker textarea.code{min-height:340px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}.card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <div class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="9" width="34" height="22" rx="8" fill="currentColor"/><rect x="9" y="18" width="8" height="3" rx="1" fill="var(--sun)"/><rect x="11.5" y="15.5" width="3" height="8" rx="1" fill="var(--sun)"/><circle cx="27" cy="17" r="2.4" fill="#ff4f5e"/><circle cx="31" cy="22" r="2.4" fill="#2f6bff"/></svg>
+      Game Drop
+    </div>
+    <form class="find" role="search" id="findForm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search" type="search" placeholder="Search games, makers, how to play" aria-label="Search games" autocomplete="off">
+      <kbd id="slash" aria-hidden="true">/</kbd>
+      <button type="button" id="clearSearch" aria-label="Clear search" hidden>×</button>
+    </form>
+    <nav aria-label="Sections">
+      <a href="#arcade" data-v="arcade">Arcade</a>
+      <a href="#post" data-v="post">Post a game</a>
+      <a href="#make" data-v="make">Make a game</a>
+    </nav>
+    <button type="button" id="shareBtn">Share</button>
+  </div>
+</header>
+
+<main>
+<section id="v-arcade" class="view">
+  <div class="hero">
+    <div class="wrap cab">
+      <div class="screen">
+        <div class="stage" id="stage">
+          <div class="msg" id="stageMsg"><div><h2>Loading…</h2></div></div>
+        </div>
+        <div class="controls">
+          <div class="now" id="nowTitle">No game loaded<small>Pick one from the shelf</small></div>
+          <button id="del" type="button" hidden>Remove</button>
+          <button id="restart" type="button">Restart</button>
+          <button id="full" type="button">Full screen</button>
+          <button id="shareGame" type="button">Share game</button>
+        </div>
+      </div>
+      <div class="side">
+        <h1>Post it. Play it.</h1>
+        <p>Drop in an HTML5 game, a zipped game folder, a link, or build one right here. Everyone you share this page with can play it.</p>
+        <div class="acts">
+          <a class="btn go" href="#post">Post a game</a>
+          <a class="btn" href="#make">Make a game</a>
+        </div>
+        <div class="banner" id="dbNote"></div>
+      </div>
+    </div>
+  </div>
+  <div class="wrap">
+    <div class="shelfhead">
+      <h2>The shelf</h2>
+      <span class="count" id="count" role="status"></span>
+    </div>
+    <div class="chips" role="group" aria-label="Filter games">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="here" aria-pressed="false">Plays here</button>
+      <button type="button" data-f="link" aria-pressed="false">Links</button>
+      <button type="button" data-f="made" aria-pressed="false">Made in the editor</button>
+      <button type="button" data-f="starter" aria-pressed="false">Starter games</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<section id="v-post" class="view">
+  <div class="wrap page">
+    <h1>Post a game</h1>
+    <p class="lede">Pick how you want to add it. Uploaded and pasted games run right inside the arcade. Links open the game on its own site.</p>
+    <div class="ways" role="group" aria-label="How to add the game">
+      <button type="button" class="way" data-way="file" aria-pressed="true"><b>Upload</b><span>.html, .zip of a web game, a game folder, or a .js canvas script</span></button>
+      <button type="button" class="way" data-way="code" aria-pressed="false"><b>Paste code</b><span>Paste a whole HTML page of game code</span></button>
+      <button type="button" class="way" data-way="link" aria-pressed="false"><b>Link</b><span>itch.io, Scratch, GitHub Pages or any web address</span></button>
+    </div>
+    <form id="postForm" class="form" novalidate>
+      <div class="full" id="w-file">
+        <div class="drop" id="drop">
+          <p><b>Drag your game here</b> or choose it</p>
+          <div class="row">
+            <label class="btn" for="fileIn" style="margin:0">Choose file</label>
+            <label class="btn" for="dirIn" style="margin:0">Choose folder</label>
+          </div>
+          <input id="fileIn" type="file" accept=".html,.htm,.zip,.js" hidden>
+          <input id="dirIn" type="file" webkitdirectory multiple hidden>
+          <div class="picked" id="picked"></div>
+        </div>
+        <p class="note">A zip or folder needs an index.html inside. Images, sounds and scripts in it are packed in with the game.</p>
+      </div>
+      <div class="full" id="w-code" hidden>
+        <label for="pCode">Game code (HTML)</label>
+        <textarea id="pCode" class="code" spellcheck="false" placeholder="<!DOCTYPE html>&#10;<html>…your game…</html>"></textarea>
+      </div>
+      <div class="full" id="w-link" hidden>
+        <label for="pUrl">Link to the game</label>
+        <input id="pUrl" type="url" placeholder="https://someone.itch.io/their-game" inputmode="url">
+        <p class="note">Other sites can't be shown inside this page, so a link opens the game in a new tab.</p>
+      </div>
+      <div><label for="pTitle">Game name</label><input id="pTitle" maxlength="60" required></div>
+      <div><label for="pAuthor">Made by</label><input id="pAuthor" maxlength="40" placeholder="Your name or handle"></div>
+      <div class="full"><label for="pDesc">How to play</label><textarea id="pDesc" rows="3" maxlength="300" placeholder="Arrow keys to move, space to jump…"></textarea></div>
+      <div class="full" style="margin-top:18px"><button class="go" type="submit" id="pSubmit">Post game</button>
+        <div class="bar2" id="pBar"><i></i></div>
+        <div class="status" id="pStatus" role="status"></div></div>
+    </form>
+  </div>
+</section>
+
+<section id="v-make" class="view">
+  <div class="wrap page">
+    <h1>Make a game</h1>
+    <p class="lede">Start from a template, change the numbers and colours at the top, and watch it update on the right. When it's fun, give it a name and post it.</p>
+    <div class="maker">
+      <div>
+        <div class="tpls" id="tpls"></div>
+        <label for="mCode" style="margin-top:0">Your game's code</label>
+        <textarea id="mCode" class="code" spellcheck="false"></textarea>
+        <p class="hint">Tab adds spaces. The preview reruns a moment after you stop typing.</p>
+      </div>
+      <div class="prev">
+        <div class="screen"><div class="stage" id="mStage"></div>
+          <div class="controls"><div class="now">Preview</div><button type="button" id="mRun">Run again</button></div></div>
+        <div class="form" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+          <div><label for="mTitle">Game name</label><input id="mTitle" maxlength="60"></div>
+          <div><label for="mAuthor">Made by</label><input id="mAuthor" maxlength="40"></div>
+          <div class="full"><label for="mDesc">How to play</label><input id="mDesc" maxlength="300"></div>
+          <div class="full" style="margin-top:16px"><button class="go" type="button" id="mPost">Post to the arcade</button>
+            <div class="bar2" id="mBar"><i></i></div><div class="status" id="mStatus" role="status"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<dialog id="shareDlg" aria-labelledby="shTitle">
+  <h3 id="shTitle">Share Game Drop</h3>
+  <p id="shText">Send this link to friends so they can play and post games.</p>
+  <div class="linkrow"><input id="shLink" readonly aria-label="Link to share"><button type="button" class="go" id="shCopy">Copy link</button></div>
+  <div class="copied" id="shMsg" role="status"></div>
+  <p class="note">Anyone with the link can open it. No sign-in needed.</p>
+  <button type="button" id="shClose">Done</button>
+</dialog>
+
+<footer><div class="wrap">Games run in a locked-down sandbox: they can't see your account or this page's data. Games that need their own server or another website's files may not work when uploaded; post those as a link.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+{
+/* ---------- built-in games (also the maker's templates) ---------- */
+const STAR = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;background:#1b1640;overflow:hidden;font-family:sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+</style></head><body><canvas id="c"></canvas><script>
+// ===== Change these to make it your own =====
+const SKY = "#1b1640", BASKET = "#ffd23f", STAR_COLOR = "#fff3a6", BOMB = "#ff4f5e";
+const SPEED = 2.2;        // how fast things fall
+const BOMB_CHANCE = 0.2;  // 0 = no bombs, 1 = only bombs
+const LIVES = 3;
+// ============================================
+const c = document.getElementById("c"), x = c.getContext("2d");
+let W, H, px, items = [], score = 0, lives = LIVES, t = 0, state = "title", keys = {};
+function size(){ W = c.width = innerWidth; H = c.height = innerHeight; px = px ?? W/2; }
+addEventListener("resize", size); size();
+addEventListener("keydown", e => { keys[e.key] = 1; if(state !== "play" && (e.key===" "||e.key==="Enter")) start(); });
+addEventListener("keyup", e => keys[e.key] = 0);
+c.addEventListener("pointermove", e => px = e.clientX);
+c.addEventListener("pointerdown", e => { px = e.clientX; if(state !== "play") start(); });
+function start(){ items = []; score = 0; lives = LIVES; t = 0; state = "play"; }
+function star(cx, cy, r){ x.beginPath(); for(let i=0;i<10;i++){ const a=i*Math.PI/5-Math.PI/2, rr=i%2?r/2.2:r; x.lineTo(cx+Math.cos(a)*rr, cy+Math.sin(a)*rr);} x.fill(); }
+function loop(){
+  x.fillStyle = SKY; x.fillRect(0,0,W,H);
+  x.fillStyle = "rgba(255,255,255,.5)";
+  for(let i=0;i<40;i++) x.fillRect((i*97)%W, (i*53+t*0.2*(i%3+1))%H, 2, 2);
+  const bw = Math.max(70, W*0.12), by = H - 50;
+  if(state === "play"){
+    t++;
+    if(keys.ArrowLeft) px -= 9; if(keys.ArrowRight) px += 9;
+    px = Math.max(bw/2, Math.min(W-bw/2, px));
+    if(t % Math.max(14, 40 - (score>>2)) === 0) items.push({x: 20+Math.random()*(W-40), y: -20, bomb: Math.random()<BOMB_CHANCE, v: SPEED+Math.random()*SPEED+score/40});
+    for(const it of items){
+      it.y += it.v;
+      if(it.y > by-14 && it.y < by+20 && Math.abs(it.x-px) < bw/2){ it.dead = 1; if(it.bomb) lives--; else score++; }
+      if(it.y > H+20){ it.dead = 1; if(!it.bomb) lives--; }
+    }
+    items = items.filter(i => !i.dead);
+    if(lives <= 0) state = "over";
+  }
+  for(const it of items){ x.fillStyle = it.bomb ? BOMB : STAR_COLOR; if(it.bomb){ x.beginPath(); x.arc(it.x,it.y,13,0,7); x.fill(); } else star(it.x,it.y,16); }
+  x.fillStyle = BASKET; x.beginPath(); x.roundRect(px-bw/2, by, bw, 26, 8); x.fill();
+  x.fillStyle = "#fff"; x.font = "bold 24px sans-serif"; x.textAlign = "left";
+  x.fillText("Stars " + score, 20, 36); x.textAlign = "right"; x.fillText("♥".repeat(Math.max(0,lives)), W-20, 36);
+  if(state !== "play"){
+    x.textAlign = "center"; x.fillStyle = "#ffd23f"; x.font = "bold " + Math.min(64, W/10) + "px sans-serif";
+    x.fillText(state === "title" ? "STAR CATCHER" : "GAME OVER", W/2, H/2-20);
+    x.fillStyle = "#fff"; x.font = Math.min(20, W/24) + "px sans-serif";
+    x.fillText(state === "title" ? "Catch stars, dodge red bombs. Click or press space." : "You caught " + score + " stars. Click to play again.", W/2, H/2+24);
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+<\/script></body></html>`;
+
+const POP = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;overflow:hidden;font-family:sans-serif;background:#2f6bff;user-select:none}
+#hud{position:fixed;top:12px;left:16px;right:16px;display:flex;justify-content:space-between;color:#fff;font:bold 24px sans-serif;z-index:2}
+.b{position:absolute;border-radius:50%;cursor:pointer;box-shadow:inset -8px -8px 0 rgba(0,0,0,.15),inset 6px 6px 0 rgba(255,255,255,.4)}
+#big{position:fixed;inset:0;display:grid;place-items:center;color:#fff;text-align:center;z-index:3;cursor:pointer}
+#big h1{font-size:56px;margin:0;color:#ffd23f}
+</style></head><body>
+<div id="hud"><span id="s">Score 0</span><span id="t">30</span></div>
+<div id="big"><div><h1>BUBBLE POP</h1><p>Pop as many bubbles as you can in 30 seconds. Small ones score more.<br>Click to start.</p></div></div>
+<script>
+// ===== Change these to make it your own =====
+const COLORS = ["#ffd23f", "#ff4f5e", "#7cf29a", "#ffffff"];
+const SECONDS = 30, SPAWN_MS = 450;
+// ============================================
+let score = 0, left = SECONDS, timer, spawner;
+const big = document.getElementById("big");
+big.onclick = () => {
+  big.style.display = "none"; score = 0; left = SECONDS; show();
+  document.querySelectorAll(".b").forEach(b => b.remove());
+  spawner = setInterval(spawn, SPAWN_MS);
+  timer = setInterval(() => { left--; show(); if(left <= 0) end(); }, 1000);
+};
+function show(){ document.getElementById("s").textContent = "Score " + score; document.getElementById("t").textContent = left; }
+function spawn(){
+  const r = 30 + Math.random()*60, b = document.createElement("div");
+  b.className = "b"; b.style.width = b.style.height = r + "px";
+  b.style.left = Math.random()*(innerWidth - r) + "px"; b.style.top = 50 + Math.random()*(innerHeight - r - 50) + "px";
+  b.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
+  b.onpointerdown = () => { score += Math.round(100 / r * 10); show(); b.remove(); };
+  document.body.appendChild(b); setTimeout(() => b.remove(), 2200);
+}
+function end(){ clearInterval(timer); clearInterval(spawner); big.style.display = "grid";
+  big.innerHTML = "<div><h1>TIME!</h1><p>You scored " + score + ". Click to go again.</p></div>"; }
+<\/script></body></html>`;
+
+const BLANK = `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+html,body{margin:0;height:100%;background:#111;overflow:hidden}
+canvas{display:block;width:100%;height:100%}
+</style></head><body><canvas id="c"></canvas><script>
+// A blank game: a square you move with the arrow keys or WASD.
+// Add enemies, coins, walls… it's yours.
+const c = document.getElementById("c"), x = c.getContext("2d");
+let W, H; function size(){ W = c.width = innerWidth; H = c.height = innerHeight; }
+addEventListener("resize", size); size();
+const keys = {}; addEventListener("keydown", e => keys[e.key.toLowerCase()] = 1); addEventListener("keyup", e => keys[e.key.toLowerCase()] = 0);
+const me = { x: 100, y: 100, s: 40, speed: 5, color: "#ffd23f" };
+function loop(){
+  if(keys.arrowleft || keys.a) me.x -= me.speed;
+  if(keys.arrowright || keys.d) me.x += me.speed;
+  if(keys.arrowup || keys.w) me.y -= me.speed;
+  if(keys.arrowdown || keys.s) me.y += me.speed;
+  me.x = Math.max(0, Math.min(W - me.s, me.x)); me.y = Math.max(0, Math.min(H - me.s, me.y));
+  x.fillStyle = "#111"; x.fillRect(0, 0, W, H);
+  x.fillStyle = me.color; x.fillRect(me.x, me.y, me.s, me.s);
+  x.fillStyle = "#fff"; x.font = "18px sans-serif"; x.fillText("Arrow keys or WASD to move", 16, 30);
+  requestAnimationFrame(loop);
+}
+loop();
+<\/script></body></html>`;
+
+const BUILTIN = [
+  {id:"b-star", title:"Star Catcher", author:"Game Drop", desc:"Catch falling stars, dodge the red bombs. Mouse, touch or arrow keys.", kind:"html", hue:250, html:STAR, builtin:true},
+  {id:"b-pop", title:"Bubble Pop", author:"Game Drop", desc:"Pop bubbles for 30 seconds. Smaller bubbles score more.", kind:"html", hue:220, html:POP, builtin:true},
+];
+const TEMPLATES = [["Star Catcher", STAR], ["Bubble Pop", POP], ["Blank canvas", BLANK]];
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CFG = window.GAMEDROP_CONFIG || {};
+const BUCKET = "game-files";
+let db = null, canWrite = true, games = [], htmlCache = new Map(), current = null, localOnly = [];
+const hueOf = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 360, 7);
+const loadScript = src => new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("Couldn't load " + src)); document.head.appendChild(s); });
+
+const tokens = (() => { try { return JSON.parse(localStorage.getItem("gamedrop-mine") || "{}"); } catch { return {}; } })();
+const saveTokens = () => { try { localStorage.setItem("gamedrop-mine", JSON.stringify(tokens)); } catch {} };
+const newToken = () => [...crypto.getRandomValues(new Uint8Array(24))].map(b => b.toString(16).padStart(2, "0")).join("");
+const fileUrl = path => `${CFG.url.replace(/\/$/, "")}/storage/v1/object/public/${BUCKET}/${path.split("/").map(encodeURIComponent).join("/")}`;
+// database rows -> the shape the page uses
+const fromRow = r => ({id: r.id, title: r.title, author: r.author || "", desc: r.descr || "", kind: r.kind, url: r.url, file: r.file_path, made: r.made, size: r.size, created: Date.parse(r.created_at), hue: hueOf(r.title + r.id)});
+
+/* ---------- routing ---------- */
+const VIEWS = ["arcade", "post", "make"];
+let pendingPlay = null;
+function tryPending(){
+  if(!pendingPlay) return false;
+  const g = allGames().find(x => x.id === pendingPlay);
+  if(g){ pendingPlay = null; play(g); return true; }
+  return false;
+}
+function route(){
+  const h = location.hash.slice(1);
+  if(h.startsWith("play-")){ pendingPlay = h.slice(5); tryPending(); }
+  const v = VIEWS.includes(h) ? h : "arcade";
+  for(const n of VIEWS) $("v-" + n).classList.toggle("on", n === v);
+  document.querySelectorAll("nav a").forEach(a => { if(a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if(v === "make" && !makeRan) runMaker();
+  if(!$("search").value) window.scrollTo(0, 0);
+}
+addEventListener("hashchange", route);
+
+/* ---------- shelf ---------- */
+function allGames(){
+  return [...games, ...localOnly, ...BUILTIN];
+}
+function renderShelf(){
+  const q = $("search").value.trim().toLowerCase();
+  const words = q.split(/\s+/).filter(Boolean);
+  const FILTERS = {all: () => true, here: g => g.kind !== "link", link: g => g.kind === "link", made: g => g.made, starter: g => g.builtin};
+  const list = allGames().filter(FILTERS[filter] || FILTERS.all).filter(g => {
+    const hay = [g.title, g.author, g.desc, g.kind === "link" ? "link " + (g.url || "") : "html"].join(" ").toLowerCase();
+    return words.every(w => hay.includes(w));
+  }).sort((a, b) => words.length ? (b.title.toLowerCase().includes(q) - a.title.toLowerCase().includes(q)) : 0);
+  shown = list;
+  $("count").textContent = q || filter !== "all" ? `${list.length} game${list.length === 1 ? "" : "s"}${q ? ` for "${$("search").value.trim()}"` : ""}` : `${list.length} game${list.length === 1 ? "" : "s"}`;
+  $("grid").innerHTML = list.length ? list.map(g => {
+    const tag = g.kind === "link" ? "Link" : g.builtin ? "Starter" : g.local ? "Not saved" : "Plays here";
+    return `<button type="button" class="card" data-id="${esc(g.id)}">
+      <span class="cover" style="background-color:hsl(${(g.hue ?? hueOf(g.title))|0} 70% 48%)"><span class="tag">${tag}</span>${esc((g.title || "?").trim().charAt(0).toUpperCase())}</span>
+      <span class="info"><b>${esc(g.title)}</b><span class="by">by ${esc(g.author || "someone")}</span>${g.desc ? `<span class="d">${esc(g.desc)}</span>` : ""}</span>
+    </button>`;
+  }).join("") : `<div class="empty">No games match${q ? ` "${esc($("search").value.trim())}"` : " this filter"}. Try another word, or <a href="#post">post one</a>.</div>`;
+}
+$("grid").addEventListener("click", e => {
+  const card = e.target.closest(".card"); if(!card) return;
+  const g = allGames().find(x => x.id === card.dataset.id); if(g) { play(g); $("stage").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center"}); }
+});
+let filter = "all", shown = [];
+const wide = () => matchMedia("(min-width:601px)").matches;
+function goShelf(force){
+  if(location.hash !== "#arcade" && location.hash !== ""){ location.hash = "#arcade"; }
+  setTimeout(() => { const h = document.querySelector(".shelfhead"); if(!force && !wide()) return; if(force || h.getBoundingClientRect().top > innerHeight * .5 || h.getBoundingClientRect().top < 0) h.scrollIntoView({block: "start"}); }, 60);
+}
+$("search").addEventListener("input", () => {
+  const has = !!$("search").value; $("clearSearch").hidden = !has; $("slash").hidden = has;
+  renderShelf(); if(has) goShelf();
+});
+$("findForm").addEventListener("submit", e => { e.preventDefault(); $("search").blur(); goShelf(true); });
+$("clearSearch").onclick = () => { $("search").value = ""; $("search").dispatchEvent(new Event("input")); $("search").focus(); };
+$("search").addEventListener("keydown", e => { if(e.key === "Escape" && $("search").value){ e.preventDefault(); $("clearSearch").click(); } });
+addEventListener("keydown", e => {
+  if(e.key === "/" && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $("search").focus(); }
+});
+document.querySelector(".chips").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]"); if(!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll(".chips button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  renderShelf();
+});
+
+/* ---------- player ---------- */
+function stageMsg(html){
+  $("stage").querySelector("iframe")?.remove();
+  let m = $("stageMsg"); if(!m){ m = document.createElement("div"); m.className = "msg"; m.id = "stageMsg"; $("stage").appendChild(m); }
+  m.innerHTML = html;
+}
+function mountFrame(stage, html){
+  stage.querySelector("iframe")?.remove();
+  stage.querySelector(".msg")?.remove();
+  const f = document.createElement("iframe");
+  f.setAttribute("sandbox", "allow-scripts allow-pointer-lock");
+  f.setAttribute("allow", "fullscreen; autoplay; gamepad");
+  f.title = "Game";
+  f.srcdoc = html;
+  stage.appendChild(f);
+  return f;
+}
+async function getHtml(g){
+  if(g.html) return g.html;
+  if(htmlCache.has(g.id)) return htmlCache.get(g.id);
+  if(!g.file) throw new Error("This game has no file.");
+  const r = await fetch(fileUrl(g.file));
+  if(!r.ok) throw new Error("The game file couldn't be downloaded (" + r.status + ").");
+  const html = await r.text();
+  htmlCache.set(g.id, html);
+  return html;
+}
+async function play(g){
+  current = g;
+  $("del").hidden = !(db && tokens[g.id]);
+  $("shareGame").hidden = !!g.local;
+  const nt = $("nowTitle");
+  nt.textContent = g.title; const sm = document.createElement("small"); sm.textContent = "by " + (g.author || "someone") + (g.desc ? " · " + g.desc : ""); nt.appendChild(sm);
+  if(g.kind === "link"){
+    const safe = /^https:\/\//i.test(g.url || "");
+    stageMsg(`<div><h2>${esc(g.title)}</h2><p>This game lives on another website, so it opens in a new tab.</p>${safe ? `<a class="btn go" href="${esc(g.url)}" target="_blank" rel="noopener noreferrer">Open the game</a><p style="margin-top:14px;font-size:13px;word-break:break-all">${esc(g.url)}</p>` : `<p>This link isn't a secure https address, so it can't be opened from here.</p>`}</div>`);
+    return;
+  }
+  stageMsg(`<div><h2>Loading…</h2></div>`);
+  try {
+    const html = await getHtml(g);
+    if(current !== g) return;
+    mountFrame($("stage"), html).focus();
+  } catch(err){
+    stageMsg(`<div><h2>Couldn't load it</h2><p>${esc(err.message || err)}</p></div>`);
+  }
+}
+$("del").addEventListener("click", async () => {
+  const b = $("del"), g = current; if(!g || !db) return;
+  if(b.dataset.sure !== "1"){ b.dataset.sure = "1"; b.textContent = "Remove for everyone?"; setTimeout(() => { if(b.dataset.sure === "1"){ b.dataset.sure = ""; b.textContent = "Remove"; } }, 3000); return; }
+  b.dataset.sure = ""; b.disabled = true; b.textContent = "Removing…";
+  try {
+    const {data, error} = await db.rpc("delete_game", {game_id: g.id, token: tokens[g.id]});
+    if(error) throw error;
+    if(!data) throw new Error("not yours");
+    delete tokens[g.id]; saveTokens(); htmlCache.delete(g.id);
+    games = games.filter(x => x.id !== g.id); renderShelf(); setCount();
+    b.textContent = "Remove"; play(BUILTIN[0]);
+  }
+  catch(err){ b.textContent = "Couldn't remove"; }
+  b.disabled = false;
+});
+$("restart").onclick = () => current && play(current);
+$("full").onclick = async () => { try { await $("stage").requestFullscreen(); $("stage").querySelector("iframe")?.focus(); } catch { } };
+
+/* ---------- packing uploads into one HTML file ---------- */
+const MIME = {png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",gif:"image/gif",webp:"image/webp",svg:"image/svg+xml",bmp:"image/bmp",ico:"image/x-icon",mp3:"audio/mpeg",ogg:"audio/ogg",wav:"audio/wav",m4a:"audio/mp4",mp4:"video/mp4",webm:"video/webm",json:"application/json",txt:"text/plain",js:"text/javascript",mjs:"text/javascript",css:"text/css",woff:"font/woff",woff2:"font/woff2",ttf:"font/ttf",otf:"font/otf",wasm:"application/wasm",xml:"application/xml",csv:"text/csv",tmx:"application/xml",atlas:"text/plain",glsl:"text/plain",fnt:"text/plain"};
+const ext = p => (p.split(".").pop() || "").toLowerCase();
+function norm(path){ const out = []; for(const s of path.split("/")){ if(s === "..") out.pop(); else if(s && s !== ".") out.push(s); } return out.join("/"); }
+const fileText = f => f.text ? f.text() : new Response(f).text();
+async function fileB64(f){ const buf = new Uint8Array(await f.arrayBuffer()); let s = ""; for(let i = 0; i < buf.length; i += 0x8000) s += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000)); return btoa(s); }
+
+// entries: [{path, text(), b64()}]
+async function pack(entries, progress){
+  entries = entries.filter(e => !/(^|\/)(__MACOSX|\.DS_Store)/.test(e.path));
+  const htmls = entries.filter(e => /\.html?$/i.test(e.path)).sort((a, b) => a.path.split("/").length - b.path.split("/").length || (/index\.html?$/i.test(b.path) - /index\.html?$/i.test(a.path)));
+  const main = htmls.find(e => /(^|\/)index\.html?$/i.test(e.path)) || htmls[0];
+  if(!main) throw new Error("No .html file found. A game folder or zip needs an index.html.");
+  const base = main.path.includes("/") ? main.path.slice(0, main.path.lastIndexOf("/") + 1) : "";
+  const byPath = new Map(entries.map(e => [e.path, e]));
+  const resolve = (ref, fromDir) => {
+    if(!ref || /^([a-z]+:|\/\/|#)/i.test(ref)) return null;
+    ref = ref.split("#")[0].split("?")[0]; try { ref = decodeURI(ref); } catch {}
+    const p = ref.startsWith("/") ? norm(base + ref) : norm(fromDir + ref);
+    return byPath.get(p) || null;
+  };
+  const dataUrls = new Map();
+  const toData = async e => { if(!dataUrls.has(e.path)) dataUrls.set(e.path, `data:${MIME[ext(e.path)] || "application/octet-stream"};base64,` + await e.b64()); return dataUrls.get(e.path); };
+  const dirOf = p => p.includes("/") ? p.slice(0, p.lastIndexOf("/") + 1) : "";
+  async function fixCss(css, dir){
+    const refs = [...css.matchAll(/url\(\s*(['"]?)([^'")]+)\1\s*\)/g)];
+    for(const m of refs){ const e = resolve(m[2], dir); if(e) css = css.split(m[0]).join(`url("${await toData(e)}")`); }
+    return css;
+  }
+  const doc = new DOMParser().parseFromString(await main.text(), "text/html");
+  let done = 0; const total = entries.length;
+  for(const s of [...doc.querySelectorAll("script[src]")]){
+    const e = resolve(s.getAttribute("src"), base); if(!e) continue;
+    const n = doc.createElement("script"); for(const a of s.attributes) if(a.name !== "src") n.setAttribute(a.name, a.value);
+    n.textContent = (await e.text()).replace(/<\/script/gi, "<\\/script"); s.replaceWith(n);
+  }
+  for(const l of [...doc.querySelectorAll('link[rel~="stylesheet"][href]')]){
+    const e = resolve(l.getAttribute("href"), base); if(!e) continue;
+    const st = doc.createElement("style"); st.textContent = await fixCss(await e.text(), dirOf(e.path)); l.replaceWith(st);
+  }
+  for(const st of doc.querySelectorAll("style")) st.textContent = await fixCss(st.textContent, base);
+  for(const el of doc.querySelectorAll("img[src],audio[src],video[src],source[src],input[src],link[rel~=icon][href]")){
+    const attr = el.hasAttribute("src") ? "src" : "href"; const e = resolve(el.getAttribute(attr), base); if(e) el.setAttribute(attr, await toData(e));
+  }
+  // every other file goes into a lookup table the game can reach at run time
+  const map = {};
+  for(const e of entries){
+    if(e === main || !e.path.startsWith(base)) continue;
+    map[e.path.slice(base.length)] = await toData(e);
+    progress?.(++done / total);
+  }
+  if(Object.keys(map).length){
+    const shim = doc.createElement("script");
+    shim.textContent = `(function(){var M=${JSON.stringify(map).replace(/</g, "\\u003c")};
+function n(u){if(typeof u!="string")return null;if(M[u])return M[u];u=u.split("#")[0].split("?")[0];try{u=decodeURI(u)}catch(e){}var p=[];u.replace(/^\\/+/,"").split("/").forEach(function(s){if(s=="..")p.pop();else if(s&&s!=".")p.push(s)});return M[p.join("/")]||null}
+function blob(d){var i=d.indexOf(","),t=d.slice(5,i).split(";")[0],b=atob(d.slice(i+1)),a=new Uint8Array(b.length);for(var j=0;j<b.length;j++)a[j]=b.charCodeAt(j);return new Blob([a],{type:t})}
+var bu={};function burl(d,u){return bu[u]||(bu[u]=URL.createObjectURL(blob(d)))}
+function w(P,k){if(!P)return;var d=Object.getOwnPropertyDescriptor(P.prototype,k);if(!d||!d.set)return;Object.defineProperty(P.prototype,k,{get:d.get,set:function(v){d.set.call(this,n(v)||v)},configurable:true})}
+w(window.HTMLImageElement,"src");w(window.HTMLMediaElement,"src");w(window.HTMLSourceElement,"src");w(window.HTMLScriptElement,"src");w(window.HTMLLinkElement,"href");
+var sa=Element.prototype.setAttribute;Element.prototype.setAttribute=function(k,v){if(k=="src"||k=="href"){var m=n(v);if(m)v=m}return sa.call(this,k,v)};
+var F=window.fetch;window.fetch=function(u,o){var k=typeof u=="string"?u:(u&&u.url),m=n(k);if(m)return Promise.resolve(new Response(blob(m),{status:200,headers:{"Content-Type":m.slice(5,m.indexOf(";"))}}));return F.apply(this,arguments)};
+var O=XMLHttpRequest.prototype.open;XMLHttpRequest.prototype.open=function(a,u){var m=n(u);if(m){arguments[1]=burl(m,u)}return O.apply(this,arguments)};
+if(window.Audio){var A=window.Audio;window.Audio=function(u){return new A(n(u)||u)};window.Audio.prototype=A.prototype}
+})();`;
+    (doc.head || doc.documentElement).prepend(shim);
+  }
+  return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+}
+const fileEntry = (path, f) => ({path, text: () => fileText(f), b64: () => fileB64(f)});
+async function packUpload(files, progress){
+  if(files.length === 1){
+    const f = files[0], x = ext(f.name);
+    if(x === "zip"){
+      if(!window.JSZip) await loadScript("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+      const zip = await JSZip.loadAsync(f), entries = [];
+      zip.forEach((p, z) => { if(!z.dir) entries.push({path: p, text: () => z.async("string"), b64: () => z.async("base64")}); });
+      return pack(entries, progress);
+    }
+    if(x === "js") return `<!DOCTYPE html>\n<html><head><meta charset="utf-8"><style>html,body{margin:0;height:100%;overflow:hidden;background:#111}canvas{display:block}</style></head><body><canvas id="game" width="800" height="600"></canvas><script>\n${(await f.text()).replace(/<\/script/gi, "<\\/script")}\n<\/script></body></html>`;
+    if(x === "html" || x === "htm") return f.text();
+    throw new Error("That file type can't be played here. Use .html, .zip, .js, or a game folder.");
+  }
+  return pack([...files].map(f => fileEntry(f.webkitRelativePath || f.name, f)), progress);
+}
+
+/* ---------- saving ---------- */
+async function saveGame(meta, html, bar, status){
+  const show = p => { bar.style.display = "block"; bar.firstElementChild.style.width = Math.round(p * 100) + "%"; };
+  meta = {...meta, title: meta.title.trim().slice(0, 60), author: (meta.author || "").trim().slice(0, 40), desc: (meta.desc || "").trim().slice(0, 300), created: Date.now()};
+  meta.hue = hueOf(meta.title + meta.created);
+  if(html && new Blob([html]).size > 48e6) throw new Error("That game is too big (over about 48 MB once packed).");
+  if(!db){
+    const g = {...meta, id: "local-" + meta.created, html, local: true};
+    localOnly.unshift(g); renderShelf(); return g;
+  }
+  let file = null;
+  if(html){
+    status.textContent = "Uploading the game…"; show(.15);
+    file = `${new Date().toISOString().slice(0, 7)}/${newToken().slice(0, 20)}.html`;
+    const up = await db.storage.from(BUCKET).upload(file, new Blob([html], {type: "text/plain"}), {contentType: "text/plain;charset=utf-8", upsert: false});
+    if(up.error) throw up.error;
+    show(.8);
+  }
+  const token = newToken();
+  const {data, error} = await db.from("games").insert({title: meta.title, author: meta.author || null, descr: meta.desc || null, kind: meta.kind, url: meta.url || null, file_path: file, made: !!meta.made, size: html ? html.length : null, owner_token: token}).select("id,created_at,title,author,descr,kind,url,file_path,made,size").single();
+  if(error) throw error;
+  show(1);
+  const g = fromRow(data);
+  tokens[g.id] = token; saveTokens();
+  if(html) htmlCache.set(g.id, html);
+  games = [g, ...games.filter(x => x.id !== g.id)]; renderShelf(); setCount();
+  return g;
+}
+function failMsg(err){
+  const m = String(err?.message || err || "");
+  if(/exceeded|too large|payload/i.test(m)) return "That game is bigger than the database allows. Try a smaller game.";
+  if(/fetch|network/i.test(m)) return "Couldn't reach the database. Check your internet and try again.";
+  return "Couldn't post it: " + m;
+}
+
+/* ---------- post form ---------- */
+let way = "file", picked = null;
+document.querySelectorAll(".way").forEach(b => b.onclick = () => setWay(b.dataset.way));
+function setWay(w){
+  way = w;
+  document.querySelectorAll(".way").forEach(b => b.setAttribute("aria-pressed", b.dataset.way === w));
+  for(const n of ["file", "code", "link"]) $("w-" + n).hidden = n !== w;
+  snap();
+}
+function pick(files){
+  if(!files || !files.length) return;
+  picked = [...files];
+  const f = picked[0];
+  $("picked").textContent = picked.length > 1 ? `${picked.length} files from "${(f.webkitRelativePath || "").split("/")[0] || "folder"}"` : `${f.name} (${(f.size / 1024 / 1024).toFixed(2)} MB)`;
+  if(!$("pTitle").value) $("pTitle").value = ((picked.length > 1 ? (f.webkitRelativePath || "").split("/")[0] : f.name.replace(/\.[^.]+$/, "")) || "").replace(/[-_]+/g, " ").slice(0, 60);
+}
+$("fileIn").onchange = e => pick(e.target.files);
+$("dirIn").onchange = e => pick(e.target.files);
+const drop = $("drop");
+drop.addEventListener("dragover", e => { e.preventDefault(); drop.classList.add("over"); });
+drop.addEventListener("dragleave", () => drop.classList.remove("over"));
+drop.addEventListener("drop", e => { e.preventDefault(); drop.classList.remove("over"); pick(e.dataTransfer.files); });
+
+$("postForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const st = $("pStatus"), btn = $("pSubmit"); st.className = "status";
+  const title = $("pTitle").value.trim();
+  if(!title){ st.className = "status err"; st.textContent = "Give your game a name."; $("pTitle").focus(); return; }
+  const meta = {title, author: $("pAuthor").value, desc: $("pDesc").value, kind: way === "link" ? "link" : "html"};
+  btn.disabled = true;
+  try {
+    let html = null;
+    if(way === "link"){
+      let u = $("pUrl").value.trim(); if(u && !/^[a-z]+:\/\//i.test(u)) u = "https://" + u;
+      if(!/^https:\/\/[^\s]+\.[^\s]+/i.test(u)) throw new Error("Enter a full web address that starts with https://");
+      meta.url = u.slice(0, 2000);
+    } else if(way === "code"){
+      html = $("pCode").value; if(html.trim().length < 20) throw new Error("Paste your game's HTML code first.");
+    } else {
+      if(!picked) throw new Error("Choose a game file or folder first.");
+      st.textContent = "Packing your game…";
+      html = await packUpload(picked, p => st.textContent = `Packing your game… ${Math.round(p * 100)}%`);
+    }
+    const g = await saveGame(meta, html, $("pBar"), st);
+    st.textContent = db ? "Posted! It's on the shelf now." : "Added for this visit only (the database isn't connected yet).";
+    $("postForm").reset(); $("picked").textContent = ""; picked = null; $("pCode").value = ""; snap();
+    setTimeout(() => { $("pBar").style.display = "none"; location.hash = "#arcade"; play(g); }, 700);
+  } catch(err){ st.className = "status err"; st.textContent = (err && err.name !== "Error" || err?.statusCode || err?.code) ? failMsg(err) : (err.message || String(err)); }
+  btn.disabled = false;
+});
+
+/* ---------- maker ---------- */
+let makeRan = false, mt;
+$("tpls").innerHTML = TEMPLATES.map((t, i) => `<button type="button" data-t="${i}">${esc(t[0])}</button>`).join("");
+$("tpls").addEventListener("click", e => {
+  const b = e.target.closest("[data-t]"); if(!b) return;
+  const t = TEMPLATES[+b.dataset.t];
+  if($("mCode").value.trim() && $("mCode").value !== TEMPLATES.find(x => x[1] === $("mCode").value)?.[1] && b.dataset.sure !== "1"){
+    b.dataset.sure = "1"; const old = b.textContent; b.textContent = "Replace your code?"; setTimeout(() => { b.textContent = old; b.dataset.sure = ""; }, 2500); return;
+  }
+  b.dataset.sure = ""; $("mCode").value = t[1]; if(!$("mTitle").value || TEMPLATES.some(x => x[0] === $("mTitle").value)) $("mTitle").value = t[0] === "Blank canvas" ? "" : "My " + t[0];
+  runMaker(); snap();
+});
+function runMaker(){ makeRan = true; mountFrame($("mStage"), $("mCode").value || "<p style='font:16px sans-serif;padding:20px'>Pick a template to start.</p>"); }
+$("mRun").onclick = runMaker;
+$("mCode").addEventListener("input", () => { clearTimeout(mt); mt = setTimeout(runMaker, 800); snap(); });
+$("mCode").addEventListener("keydown", e => {
+  if(e.key === "Tab" && !e.shiftKey){ e.preventDefault(); const t = e.target, s = t.selectionStart; t.setRangeText("  ", s, t.selectionEnd, "end"); t.dispatchEvent(new Event("input")); }
+});
+$("mPost").onclick = async () => {
+  const st = $("mStatus"); st.className = "status";
+  const title = $("mTitle").value.trim();
+  if(!title){ st.className = "status err"; st.textContent = "Give your game a name first."; $("mTitle").focus(); return; }
+  if($("mCode").value.trim().length < 20){ st.className = "status err"; st.textContent = "Your game has no code yet."; return; }
+  $("mPost").disabled = true;
+  try {
+    const g = await saveGame({title, author: $("mAuthor").value, desc: $("mDesc").value, kind: "html", made: true}, $("mCode").value, $("mBar"), st);
+    st.textContent = db ? "Posted! Find it on the shelf." : "Added for this visit only (the database isn't connected yet).";
+    setTimeout(() => { $("mBar").style.display = "none"; location.hash = "#arcade"; play(g); }, 700);
+  } catch(err){ st.className = "status err"; st.textContent = (err && err.name !== "Error" || err?.statusCode || err?.code) ? failMsg(err) : (err.message || String(err)); }
+  $("mPost").disabled = false;
+};
+for(const id of ["pTitle", "pAuthor", "pDesc", "pUrl", "pCode", "mTitle", "mAuthor", "mDesc"]) $(id).addEventListener("input", snap);
+
+/* ---------- share ---------- */
+const SITE = location.href.split("#")[0];
+function openShare(g){
+  const link = g ? SITE + "#play-" + g.id : SITE;
+  $("shTitle").textContent = g ? "Share " + g.title : "Share Game Drop";
+  $("shText").textContent = g ? "This link opens Game Drop with this game ready to play." : "Send this link to friends so they can play and post games.";
+  $("shLink").value = link; $("shMsg").textContent = "";
+  try { $("shareDlg").showModal(); } catch { $("shareDlg").setAttribute("open", ""); }
+  copyLink();
+}
+async function copyLink(){
+  const msg = $("shMsg");
+  try { await navigator.clipboard.writeText($("shLink").value); msg.textContent = "Link copied! Paste it anywhere to share."; }
+  catch { $("shLink").focus(); $("shLink").select(); msg.textContent = "Couldn't copy by itself. The link is selected: press Ctrl+C (Cmd+C on a Mac), or press and hold it on a phone."; }
+}
+$("shareBtn").onclick = () => openShare(null);
+$("shareGame").onclick = () => current && openShare(current);
+$("shCopy").onclick = copyLink;
+$("shClose").onclick = () => $("shareDlg").close?.() ?? $("shareDlg").removeAttribute("open");
+$("shLink").addEventListener("focus", e => e.target.select());
+
+/* ---------- keep work across page updates ---------- */
+function state(){
+  const o = {way}; for(const id of ["pTitle", "pAuthor", "pDesc", "pUrl", "pCode", "mTitle", "mAuthor", "mDesc", "mCode"]) o[id] = $(id).value; return o;
+}
+let snapT; function snap(){ clearTimeout(snapT); snapT = setTimeout(() => { try { localStorage.setItem("gamedrop-draft", JSON.stringify(state())); } catch {} }, 400); }
+function start(saved){
+  if(!saved || !Object.keys(saved).length){ try { saved = JSON.parse(localStorage.getItem("gamedrop-draft") || "{}"); } catch { saved = {}; } }
+  for(const [k, v] of Object.entries(saved || {})) if($(k) && typeof v === "string") $(k).value = v;
+  if(saved?.way) setWay(saved.way);
+  if(!$("mCode").value){ $("mCode").value = STAR; $("mTitle").value ||= "My Star Catcher"; }
+  play(BUILTIN[0]); route(); renderShelf();
+}
+addEventListener("pagehide", () => { try { localStorage.setItem("gamedrop-draft", JSON.stringify(state())); } catch {} });
+start({});
+
+/* ---------- shared storage ---------- */
+function setCount(){ $("dbNote").textContent = games.length ? `${games.length} game${games.length === 1 ? "" : "s"} posted so far.` : "No games posted yet. Be the first."; }
+async function loadGames(first){
+  const {data, error} = await db.from("games").select("id,created_at,title,author,descr,kind,url,file_path,made,size").order("created_at", {ascending: false}).limit(1000);
+  if(error) throw error;
+  games = data.map(fromRow);
+  setCount(); renderShelf();
+  if(pendingPlay && !tryPending()){ pendingPlay = null; $("dbNote").textContent = "That shared game isn't here any more. It may have been removed."; }
+  if(current && !current.builtin && !current.local && !games.some(g => g.id === current.id)) play(BUILTIN[0]);
+}
+(async () => {
+  if(!CFG.url || !CFG.key || !window.supabase){
+    $("dbNote").textContent = !window.supabase ? "The database library didn't load. Check your internet, then reload." : "The database isn't connected yet, so posts last only until you leave. Starter games still work.";
+    return;
+  }
+  db = window.supabase.createClient(CFG.url, CFG.key, {auth: {persistSession: false}});
+  $("dbNote").textContent = "Loading posted games…";
+  try { await loadGames(true); }
+  catch(err){ $("dbNote").textContent = "Can't reach the game database right now. Starter games still work."; console.error(err); }
+  // check for new games every minute while the page is open
+  setInterval(() => { if(document.visibilityState === "visible") loadGames().catch(() => {}); }, 60000);
+})();
+}
+</script>
+</body>
+</html>
